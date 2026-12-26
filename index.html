@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Sigma Grindset Clicker</title>
+  <style>
+    :root { --ink:#f4f2e8; --gold:#f4cf64; --lime:#79e28a; --red:#ff6767; --panel:#171a23cc; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#090b10; }
+    body { font-family: Impact, "Arial Black", system-ui, sans-serif; color:var(--ink); }
+    button { font:inherit; cursor:pointer; }
+    #stage { width:1280px; height:720px; position:absolute; left:50%; top:50%; transform-origin:center; background:#10141d; overflow:hidden; }
+    .scene { width:100%; height:100%; position:absolute; inset:0; }
+    .hidden { display:none !important; }
+
+    #game { background:
+      radial-gradient(circle at 79% 46%, #35311e 0 8%, transparent 8.2%),
+      linear-gradient(145deg,#171a24 0 58%,#202538 58% 100%); }
+    #game:before { content:""; position:absolute; inset:0; opacity:.13;
+      background-image:linear-gradient(30deg,#fff 1px,transparent 1px),linear-gradient(150deg,#fff 1px,transparent 1px);
+      background-size:38px 66px; }
+    .topbar { height:86px; position:absolute; z-index:5; left:0; right:0; top:0; display:flex; align-items:center; padding:0 28px;
+      background:linear-gradient(180deg,#090b10ee,#090b1099); border-bottom:2px solid #4c5266; }
+    .logo { width:290px; font-size:23px; letter-spacing:1px; line-height:1; text-transform:uppercase; text-shadow:3px 3px #000; }
+    .logo span { color:var(--gold); }
+    .moneybox { position:absolute; left:50%; transform:translateX(-50%); min-width:250px; text-align:center; }
+    .moneylabel { font:700 13px Arial,sans-serif; color:#adb3c4; letter-spacing:3px; }
+    #money { font-size:38px; color:var(--gold); line-height:38px; text-shadow:3px 3px #000; }
+    .top-actions { margin-left:auto; display:flex; gap:10px; }
+    .small-btn { height:42px; border:2px solid #656d82; border-radius:8px; background:#242936; color:white; padding:0 16px; font-size:16px; }
+
+    .left { position:absolute; z-index:2; left:28px; top:112px; width:335px; bottom:28px; }
+    .center { position:absolute; z-index:2; left:380px; top:112px; width:390px; bottom:28px; display:flex; flex-direction:column; align-items:center; }
+    .right { position:absolute; z-index:2; right:28px; top:112px; width:454px; bottom:28px; }
+
+    .panel-title { font-size:15px; letter-spacing:2px; color:#d7dae4; margin:0 0 9px; }
+    .buy-list { display:flex; flex-direction:column; gap:10px; }
+    .buy-btn { width:100%; min-height:82px; border:2px solid #4b5265; border-radius:10px; background:linear-gradient(180deg,#313747,#222633);
+      color:white; text-align:left; padding:10px 14px; position:relative; box-shadow:0 5px 0 #090b10; }
+    .buy-btn:not(:disabled):hover { border-color:var(--gold); transform:translateY(-1px); }
+    .buy-btn:disabled { filter:saturate(.35); opacity:.55; cursor:not-allowed; }
+    .buy-name { display:block; font-size:19px; }
+    .buy-meta { display:block; font:700 13px Arial,sans-serif; color:#bbc2d3; margin-top:5px; }
+    .buy-price { color:var(--gold); }
+
+    .click-zone { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    #mainClick { width:230px; height:230px; border-radius:50%; border:10px solid #3e4352; background:
+      radial-gradient(circle at 36% 30%,#fff0a1 0 4%,#f2cd5e 5% 35%,#d89b38 36% 62%,#9a6526 63% 66%,#d89b38 67%);
+      color:#171a23; font-size:42px; line-height:.95; text-shadow:1px 1px #fff3; box-shadow:0 16px 0 #0a0b0d,0 22px 35px #000a;
+      transition:.07s transform; }
+    #mainClick:active { transform:translateY(10px) scale(.97); box-shadow:0 6px 0 #0a0b0d,0 12px 25px #000a; }
+    .click-note { margin-top:18px; font:700 13px Arial,sans-serif; color:#d0d4df; }
+
+    .progress-card { height:96px; width:100%; border:2px solid #4b5265; background:#161921dd; border-radius:10px; padding:12px 14px; }
+    .progress-head { display:flex; justify-content:space-between; font-size:16px; margin-bottom:9px; }
+    .bar { height:24px; border:2px solid #575e70; border-radius:6px; background:#090b10; overflow:hidden; }
+    #progressFill { width:0%; height:100%; background:linear-gradient(90deg,#64b46d,#98e69e); transition:width .05s linear; }
+
+    .modal { position:absolute; z-index:20; inset:0; background:#05070bb8; display:flex; align-items:center; justify-content:center; }
+    .modal-card { width:520px; border:3px solid #656d82; border-radius:12px; background:#20242f; padding:24px; box-shadow:0 20px 60px #000; }
+    .modal-card h2 { margin:0 0 12px; color:var(--gold); }
+    .modal-card p { font:700 16px/1.55 Arial,sans-serif; margin:8px 0; color:#eceef4; }
+
+    #quiz { background:linear-gradient(135deg,#151827,#27221b); }
+    #quiz:before { content:"UNC"; position:absolute; right:-20px; bottom:-85px; font-size:270px; color:#fff; opacity:.035; }
+    .quiz-shell { width:1120px; height:620px; position:absolute; left:80px; top:50px; border:3px solid #5d6477; border-radius:16px;
+      background:#171b26e8; padding:28px 38px; box-shadow:0 20px 70px #000a; }
+    .quiz-top { display:flex; justify-content:space-between; align-items:center; }
+    .quiz-kicker { color:var(--gold); font-size:18px; letter-spacing:3px; }
+    #questionNum { font:700 14px Arial,sans-serif; color:#adb3c4; }
+    #question { min-height:92px; margin:18px 0 12px; font-size:31px; line-height:1.12; text-align:center; }
+    #answers { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
+    .answer { height:94px; border:2px solid #555d70; border-radius:10px; background:#292d3a; color:white; text-align:left; padding:10px 16px;
+      font-size:19px; line-height:1.05; }
+    .answer:hover { border-color:var(--gold); background:#343949; }
+    .answer-letter { color:var(--gold); margin-right:8px; }
+    #win { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+    #win h1 { color:var(--gold); font-size:48px; margin:0 0 14px; }
+    #win p { font-size:25px; margin:0 0 24px; }
+    #restart { min-width:220px; height:62px; border:3px solid var(--gold); border-radius:10px; background:#34301f; color:white; font-size:20px; }
+
+    .float { position:absolute; z-index:30; pointer-events:none; color:#fff3a6; font-size:25px; text-shadow:2px 2px #000; animation:float 700ms ease-out forwards; }
+    @keyframes float { from { opacity:1; transform:translateY(0) } to { opacity:0; transform:translateY(-65px) } }
+  </style>
+</head>
+<body>
+<div id="stage">
+  <section id="game" class="scene">
+    <header class="topbar">
+      <div class="logo">SIGMA GRINDSET<br><span>CLICKER</span></div>
+      <div class="moneybox"><div class="moneylabel">ДЕНЬГИ</div><div id="money">0</div></div>
+      <div class="top-actions"><button id="helpBtn" class="small-btn">Помощь</button></div>
+    </header>
+
+    <aside class="left">
+      <p class="panel-title">УЛУЧШЕНИЯ</p>
+      <div class="buy-list">
+        <button id="passiveBtn" class="buy-btn"><span class="buy-name">Пассивный доход</span><span class="buy-meta">Уровень: <b id="passiveLevel">0</b> · Цена: <b class="buy-price" id="passivePrice">20</b></span></button>
+        <button id="farmBtn" class="buy-btn"><span class="buy-name">Картофельные фермы</span><span class="buy-meta">Уровень: <b id="farmLevel">0</b> · Цена: <b class="buy-price" id="farmPrice">100</b></span></button>
+        <button id="fishBtn" class="buy-btn"><span class="buy-name">Рыба</span><span class="buy-meta">Уровень: <b id="fishLevel">0</b> · Цена: <b class="buy-price" id="fishPrice">1000</b></span></button>
+      </div>
+      <div style="margin-top:14px">
+        <button id="uncBtn" class="buy-btn"><span class="buy-name">Нанять Монгольского Дядю</span><span class="buy-meta">Уровень: <b>0/1</b> · Цена: <b class="buy-price">10 000</b></span></button>
+        <button id="penBtn" class="buy-btn hidden"><span class="buy-name">Ручки</span><span class="buy-meta">Уровень: <b id="penLevel">0</b>/100 · Цена: <b class="buy-price">50 000</b></span></button>
+        <button id="fightBtn" class="buy-btn hidden"><span class="buy-name">Драться с UNC</span><span class="buy-meta">Перейти в Quiz Scene</span></button>
+      </div>
+    </aside>
+
+    <main class="center">
+      <div class="click-zone"><button id="mainClick">КЛИК</button><div class="click-note">+1 деньги за клик навсегда</div></div>
+      <button id="helpMerchant" class="small-btn" style="height:54px;margin-bottom:12px;width:260px">Помочь торговцам песка: +1 / клик</button>
+    </main>
+
+    <aside class="right">
+      <p class="panel-title">ПАССИВНЫЙ ГРИНД</p>
+      <div class="progress-card">
+        <div class="progress-head"><span>Прогресс пассива</span><b id="passiveRate">Ур. 0</b></div>
+        <div class="bar"><div id="progressFill"></div></div>
+      </div>
+    </aside>
+
+    <div id="helpModal" class="modal hidden"><div class="modal-card"><h2>ИНСТРУКЦИЯ СИГМЫ</h2>
+      <p>Кликай по главной кнопке или нажми «Помочь торговцам песка» — это навсегда даст тебе ещё +1 клик.</p>
+      <p>Копи деньги, покупай пассивный доход, картофельные фермы и рыбу.</p>
+      <p>Найми Монгольского Дядю за 10 000, собери 100 ручек по 50 000 и дерись с UNC в викторине.</p>
+      <button id="closeHelp" class="small-btn" style="margin-top:12px;width:100%">ПОНЯЛ, СИГМА</button>
+    </div></div>
+  </section>
+
+  <section id="quiz" class="scene hidden">
+    <div class="quiz-shell">
+      <div id="quizContent">
+        <div class="quiz-top"><div class="quiz-kicker">ИСПЫТАНИЕ UNC</div><div id="questionNum">ВОПРОС 1/5</div></div>
+        <h1 id="question"></h1>
+        <div id="answers"></div>
+      </div>
+      <div id="win" class="hidden"><h1>ВЫ ПОБЕДИЛИ!</h1><p>Вручены: Собственный стул и Документы на телевизор</p><button id="restart">РЕСТАРТ СИГМЫ</button></div>
+    </div>
+  </section>
+</div>
+<script>
+const state = { money:0, passiveLevel:0, passivePrice:20, progress:0, farms:0, farmPrice:100, fish:0, fishPrice:1000, merchant:false, uncle:false, pens:0 };
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(n).toLocaleString('ru-RU');
+
+function update() {
+  $('money').textContent = fmt(state.money);
+  $('passiveLevel').textContent = state.passiveLevel;
+  $('passivePrice').textContent = fmt(state.passivePrice);
+  $('farmLevel').textContent = state.farms;
+  $('farmPrice').textContent = fmt(state.farmPrice);
+  $('fishLevel').textContent = state.fish;
+  $('fishPrice').textContent = fmt(state.fishPrice);
+  $('passiveRate').textContent = 'Ур. ' + state.passiveLevel;
+  $('progressFill').style.width = state.progress + '%';
+  $('penLevel').textContent = state.pens;
+
+  $('passiveBtn').disabled = state.money < state.passivePrice;
+  $('farmBtn').disabled = state.money < state.farmPrice;
+  $('fishBtn').disabled = state.money < state.fishPrice;
+  $('uncBtn').disabled = state.uncle || state.money < 10000;
+  $('penBtn').disabled = state.money < 50000;
+
+  if (state.uncle) { $('uncBtn').classList.add('hidden'); $('penBtn').classList.remove('hidden'); }
+  $('fightBtn').classList.toggle('hidden', state.pens < 100);
+}
+
+function floatText(text, x, y) {
+  const el=document.createElement('div'); el.className='float'; el.textContent=text;
+  el.style.left=x+'px'; el.style.top=y+'px'; $('game').appendChild(el); setTimeout(()=>el.remove(),720);
+}
+
+$('mainClick').addEventListener('click', e => { state.money += 1 + (state.merchant?1:0); const r=e.currentTarget.getBoundingRect?.(); floatText('+'+(1+(state.merchant?1:0)),650,300); update(); });
+$('helpMerchant').addEventListener('click', () => { if(!state.merchant){ state.merchant=true; $('helpMerchant').textContent='Торговцы песка помогли: +2 / клик'; $('helpMerchant').disabled=true; } });
+
+$('passiveBtn').addEventListener('click',()=>{ if(state.money>=state.passivePrice){ state.money-=state.passivePrice; state.passiveLevel++; state.passivePrice=Math.round(state.passivePrice*(1+state.passiveLevel/10)); update(); }});
+$('farmBtn').addEventListener('click',()=>{ if(state.money>=state.farmPrice){ state.money-=state.farmPrice; state.farms++; state.farmPrice=Math.round(state.farmPrice*1.15); update(); }});
+$('fishBtn').addEventListener('click',()=>{ if(state.money>=state.fishPrice){ state.money-=state.fishPrice; state.fish++; state.fishPrice=Math.round(state.fishPrice*1.15); update(); }});
+$('uncBtn').addEventListener('click',()=>{ if(!state.uncle && state.money>=10000){ state.money-=10000; state.uncle=true; update(); }});
+$('penBtn').addEventListener('click',()=>{ if(state.money>=50000 && state.pens<100){ state.money-=50000; state.pens++; update(); }});
+$('fightBtn').addEventListener('click',startQuiz);
+
+$('helpBtn').addEventListener('click',()=> $('helpModal').classList.remove('hidden'));
+$('closeHelp').addEventListener('click',()=> $('helpModal').classList.add('hidden'));
+
+setInterval(()=>{ state.money += state.farms*10 + state.fish*100; update(); },1000);
+function gameLoop(){ if(state.passiveLevel>0){ state.progress += state.passiveLevel/4; if(state.progress>=100){ state.progress=0; state.money+=10; } } update(); requestAnimationFrame(gameLoop); }
+requestAnimationFrame(gameLoop);
+
+const questions=[
+ {q:'Что ты должен говорить когда металлодетектор в аэропорту начал звинеть?',a:['Пройти еще раз','Дать себя осмотреть','Уйти','вам дороже один самолёт или целый аэропорт?'],correct:3},
+ {q:'Что сказать отцу твоей девушки?',a:['Я не знал что ее прадед ещё жив','Ничего','Расскачать о себе','Не идти'],correct:0},
+ {q:'Что сказать судье во время суда',a:['Я готов содействовать со следствием','Вас там не было.','Я раскаиваюсь','Я исправлюсь в лучшую сторону'],correct:1},
+ {q:'Что сделать когда тебя остановил Коп',a:['Я что то нарушил?','Доброго времени суток','Не пытайся геройствовать...','Молчать'],correct:2},
+ {q:'Что спросить у сторожа в детском саду?',a:['Ничего','Есть ли у вас свободные места?','Кто юридически владеет этими детьми?','Этот сад Частный или Государственный?'],correct:2}
+];
+let qi=0;
+function resetGame(){ Object.assign(state,{money:0,passiveLevel:0,passivePrice:20,progress:0,farms:0,farmPrice:100,fish:0,fishPrice:1000,merchant:false,uncle:false,pens:0});
+  $('helpMerchant').textContent='Помочь торговцам песка: +1 / клик'; $('helpMerchant').disabled=false; qi=0; update(); }
+function startQuiz(){ qi=0; $('game').classList.add('hidden'); $('quiz').classList.remove('hidden'); $('quizContent').classList.remove('hidden'); $('win').classList.add('hidden'); showQuestion(); }
+function showQuestion(){ $('questionNum').textContent='ВОПРОС '+(qi+1)+'/5'; const item=questions[qi]; $('question').textContent=item.q; $('answers').innerHTML='';
+  item.a.forEach((text,i)=>{ const b=document.createElement('button'); b.className='answer'; b.innerHTML='<span class="answer-letter">'+['А','Б','В','Г'][i]+')</span>'+text; b.onclick=()=>{ if(i===item.correct){ qi++; if(qi===5){ $('quizContent').classList.add('hidden'); $('win').classList.remove('hidden'); } else showQuestion(); } else { resetGame(); $('quiz').classList.add('hidden'); $('game').classList.remove('hidden'); }}; $('answers').appendChild(b); }); }
+$('restart').addEventListener('click',()=>{ resetGame(); $('quiz').classList.add('hidden'); $('game').classList.remove('hidden'); });
+update();
+</script>
+</body>
+</html>
